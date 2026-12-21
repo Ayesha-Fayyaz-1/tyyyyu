@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unmarshal bytes | Marshalling Lab</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><strong>Marshalling Lab</strong><nav><a href="/">Concepts</a><a href="/marshal.html">Marshal</a><a href="/unmarshal.html">Unmarshal</a><a href="/records.html">Records</a></nav></header>
+<main><h1>Unmarshal bytes</h1>
+<p>The last result from the Marshal page is filled in for you.</p><form id="form"><label>Format <select name="format"><option>json</option><option>xml</option><option>binary</option></select></label><label>Bytes in hex <textarea name="hex" rows="5" required></textarea></label><button>Unmarshal</button></form><pre id="out"></pre>
+</main>
+<footer>Group members: NAME (ID), NAME (ID), NAME (ID)</footer>
+<script src="/api.js"></script><script>
+const last = JSON.parse(sessionStorage.getItem("last") || "null");
+if (last) { form.elements.format.value = last.format; form.elements.hex.value = last.hex; }
+form.onsubmit = async e => {
+  e.preventDefault();
+  const r = await api("POST", "/api/unmarshal", Object.fromEntries(new FormData(form)));
+  out.textContent = r.ok ? JSON.stringify(r.data.record, null, 2) : r.data.error;
+};
+</script>
+</body></html>

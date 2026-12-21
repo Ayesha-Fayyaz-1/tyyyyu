@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stored records | Marshalling Lab</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><strong>Marshalling Lab</strong><nav><a href="/">Concepts</a><a href="/marshal.html">Marshal</a><a href="/unmarshal.html">Unmarshal</a><a href="/records.html">Records</a></nav></header>
+<main><h1>Stored records</h1>
+<p>Records are stored as marshalled binary and unmarshalled when you read them.</p><form id="form"><label>Roll number <input name="roll" type="number" min="1" required></label><label>Name <input name="name" maxlength="100" required></label><label>Marks <input name="marks" type="number" min="0" max="100" step="any" required></label><button value="POST">Add</button> <button value="PUT">Update by roll number</button></form><p id="msg" role="status"></p><div class="scroll"><table><thead><tr><th>Roll</th><th>Name</th><th>Marks</th><th>Stored bytes</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<footer>Group members: NAME (ID), NAME (ID), NAME (ID)</footer>
+<script src="/api.js"></script><script>
+async function load() {
+  const r = await api("GET", "/api/records");
+  if (!r.ok) return msg.textContent = r.data.error;
+  rows.replaceChildren(...r.data.map(s => {
+    const tr = document.createElement("tr");
+    [s.roll, s.name, s.marks, s.hex].forEach(v => tr.append(el("td", v)));
+    const b = el("button", "Delete");
+    b.onclick = async () => {
+      const d = await api("DELETE", "/api/records/" + s.roll);
+      msg.textContent = d.ok ? "Deleted" : d.data.error;
+      load();
+    };
+    const td = el("td", ""); td.append(b); tr.append(td);
+    return tr;
+  }));
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  const method = e.submitter.value;
+  const s = Object.fromEntries(new FormData(form));
+  const r = await api(method, "/api/records" + (method === "PUT" ? "/" + Number(s.roll) : ""), s);
+  msg.textContent = r.ok ? "Saved" : r.data.error;
+  load();
+};
+load();
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshal an object | Marshalling Lab</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><strong>Marshalling Lab</strong><nav><a href="/">Concepts</a><a href="/marshal.html">Marshal</a><a href="/unmarshal.html">Unmarshal</a><a href="/records.html">Records</a></nav></header>
+<main><h1>Marshal an object</h1>
+<form id="form"><label>Roll number <input name="roll" type="number" min="1" required></label><label>Name <input name="name" maxlength="100" required></label><label>Marks <input name="marks" type="number" min="0" max="100" step="any" required></label><label>Format <select name="format"><option>json</option><option>xml</option><option>binary</option></select></label><button>Marshal</button></form><pre id="out"></pre>
+</main>
+<footer>Group members: NAME (ID), NAME (ID), NAME (ID)</footer>
+<script src="/api.js"></script><script>
+form.onsubmit = async e => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(form));
+  const record = { roll: Number(v.roll), name: v.name, marks: Number(v.marks) };
+  const r = await api("POST", "/api/marshal", { record, format: v.format });
+  if (!r.ok) return out.textContent = r.data.error;
+  sessionStorage.setItem("last", JSON.stringify(r.data));
+  out.textContent = `Size: ${r.data.size} bytes\n\nBytes (hex):\n${r.data.hex}` + (r.data.text ? `\n\nAs text:\n${r.data.text}` : "");
+};
+</script>
+</body></html>
