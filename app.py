@@ -1,10 +1,10 @@
-import os, sqlite3
+import os, sqlite3, tempfile
 from flask import Flask, jsonify, request
 import codec
 
 app = Flask(__name__, static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
-DB = os.environ.get("DB_PATH", "records.db")
+DB = os.environ.get("DB_PATH", os.path.join(tempfile.gettempdir(), "records.db"))
 
 def query(sql, args=()):
     con = sqlite3.connect(DB)
